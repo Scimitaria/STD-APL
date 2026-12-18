@@ -1,6 +1,9 @@
 # STD-APL
 APL for people with normal keyboards.  
 
+Note that operators must be escaped with `$` to be replaced.  
+For example, `$<-` becomes `←`.
+
 Deploy with `update_system_copy`
 
 ## Args

@@ -89,6 +89,8 @@ bool parse(string& apl, FILE* file){
         case 'x': apl.append("×");break;
         case '%': apl.append("÷");break;
         case 'E': apl.append("∈");break;
+        case 'L': apl.append("⌊");break;
+        case 'F': apl.append("⌈");break;
 
         case '>': if(c2=='='){apl.append("≥");getc(file);break;}
         case '!': if(c2=='=') {apl.append("≠");getc(file);break;}
