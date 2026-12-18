@@ -2,9 +2,11 @@
 APL for people with normal keyboards.  
 
 Note that operators must be escaped with `$` to be replaced.  
-For example, `$<-` becomes `←`.
+For example, `$<-` becomes `←`.  
 
-Deploy with `update_system_copy`
+Deploy with `update_system_copy`  
+
+Example files can be found in `STD/`, while their proper APL outputs are in `out/`.  
 
 ## Args
 
