@@ -1,0 +1,3 @@
+#!/bin/sh
+
+g++ -O2 -DNDEBUG -flto parse.cpp -o /usr/local/bin/std-apl

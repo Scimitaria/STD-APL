@@ -9,6 +9,15 @@
 #include <string>
 using namespace std;
 
+bool isSpace(char c){
+    return (isspace(c)||c=='\n'||c==EOF);
+}
+char peek(FILE* file){
+    char c = getc(file);
+    ungetc(c,file);
+    return c;
+}
+
 extern char **environ;
 int exec(const std::string& code) {
     int pipefd[2];
@@ -67,51 +76,84 @@ int exec(const std::string& code) {
     return WIFEXITED(child_status) ? WEXITSTATUS(child_status) : -1;
 }
 
-char peek(FILE* file){
+bool parse(string& apl, FILE* file){
     char c = getc(file);
-    ungetc(c,file);
-    return c;
-}
+    if(c == EOF) return true;
+    char c2 = peek(file);
 
-void parse(string& apl, char c){
     switch(c){
         case 'V': apl.append("∇");break;
-        case 'v': apl.append("∨");break;
-        case 'A': apl.append("∧");break;
         case 'e': apl.append("⊖");break;
-        case 'o': apl.append("○");break;
         case 'p': apl.append("⍴");break;
         case 'l': apl.append("⍳");break;
         case 'x': apl.append("×");break;
         case '%': apl.append("÷");break;
-        case 'T': apl.append("⊤");break;
-        case 't': apl.append("⊥");break;
         case 'E': apl.append("∈");break;
-/*
-        case '_': if(isdigit(peek(file))){apl.append("¯");break;}
-        case "[]": apl.append("⎕");break;
-        case "<=": apl.append("≤");break;
-        case ">=": apl.append("≥");break;
-        case "!=": apl.append("≠");break;
-        case "->": apl.append("→");break;
-        case "<-": apl.append("←");break;
-        case "o*": apl.append("⍟");break;
-        case "0:": apl.append("⌹");break;
-        case "o\\":apl.append("⍉");break;
-        case "o|": apl.append("⌽");break;
-        case "no": apl.append("⍝");break;
-        case "v~": apl.append("⍱");break;
-        case "A~": apl.append("⍲");break;
-        case "|^": apl.append("↑");break;
-        case "|v": apl.append("↓");break;
-        case "To": apl.append("⍕");break;
-        case "to": apl.append("⍎");break;
-        case ":*": apl.append("⍣");break;
-        case ":o": apl.append("⍤");break;
-        case "|A": apl.append("⍋");break;
-        case "|V": apl.append("⍒");break;*/
+
+        case '>': if(c2=='='){apl.append("≥");getc(file);break;}
+        case '!': if(c2=='=') {apl.append("≠");getc(file);break;}
+        case '-': if(c2=='>') {apl.append("→");getc(file);break;}
+        case '[': if(c2==']') {apl.append("⎕");getc(file);break;}
+        case '_': if(isdigit(c2)){apl.append("¯");break;}
+
+        case 'v':
+            switch(c2){
+                case '~': apl.append("⍱");getc(file);break;
+                default: apl.append("∨");getc(file);break;
+            }
+            break;
+        case 'A':
+            switch(c2){
+                case '~': apl.append("⍲");getc(file);break;
+                default: apl.append("∧");getc(file);break;
+            }
+            break;
+        case '<':
+            switch(c2){
+                case '=': apl.append("≤");getc(file);break;
+                case '-': apl.append("←");getc(file);break;
+            }
+            break;
+        case '|':
+            switch(c2){
+                case '^': apl.append("↑");getc(file);break;
+                case 'v': apl.append("↓");getc(file);break;
+                case 'A': apl.append("⍋");getc(file);break;
+                case 'V': apl.append("⍒");getc(file);break;
+            }
+            break;
+        case ':':
+            switch(c2){
+                case '0': apl.append("⌹");getc(file);break;
+                case '*': apl.append("⍣");getc(file);break;
+                case 'o': apl.append("⍤");getc(file);break;
+            }
+            break;
+        case 'o':
+            switch(peek(file)){
+                case  '*': apl.append("⍟");getc(file);break;
+                case '\\': apl.append("⍉");getc(file);break;
+                case  '|': apl.append("⌽");getc(file);break;
+                case  'n': apl.append("⍝");getc(file);break;
+                default: apl.append("○");getc(file);
+            }
+            break;
+        case 'T': 
+            switch(peek(file)){
+                case 'o': apl.append("⍕");getc(file);break;
+                default: apl.append("⊤");getc(file);
+            }
+            break;
+        case 't':
+            switch(peek(file)){
+                case 'o': apl.append("⍎");getc(file);break;
+                default: apl.append("⊥");getc(file);
+            }
+            break;
         default: apl+=c;
     }
+
+    return false;
 }
 
 int main(int argc, char *argv[]){
@@ -142,14 +184,14 @@ int main(int argc, char *argv[]){
     char c = '\0';
 
     while((c=getc(file)) != EOF){
-        if(isspace(c)||c=='\n'){
-            apl+=c;
-            continue;
+        if(c=='$'){ 
+            if(parse(apl,file)) break;
+            else continue;
         }
-        parse(apl,c);
+        else apl+=c;
     }
-    fclose(file);
 
+    fclose(file);
     apl.append("\n)OFF\n");
 
     if(run) exec(apl);

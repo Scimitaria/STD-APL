@@ -1,5 +1,7 @@
 # STD-APL
-APL for people with normal keyboards  
+APL for people with normal keyboards.  
+
+Deploy with `update_system_copy`
 
 ## Args
 
